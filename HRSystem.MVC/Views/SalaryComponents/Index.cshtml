@@ -1,0 +1,62 @@
+@{
+    ViewData["Title"] = "Salary Component";
+}
+
+<h2>Salary Component</h2>
+
+<button class="btn btn-success mb-3" id="btnAdd">Add Salary Component</button>
+
+<table id="salarycomponentTable" class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>ComponentID</th>
+            <th>ComponentName</th>
+            <th>Componenttype</th>
+            <th>istaxable</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+</table>
+
+<!-- Modal -->
+<div class="modal fade" id="salaryModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form id="salaryForm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="salaryModalLabel">Add/Edit Salary Component</h5>
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="componentID" name="componentID" />
+                    <div class="form-group">
+                        <label>Component Name</label>
+                        <input type="text" id="componentName" name="componentName" class="form-control" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Component Type</label>
+                        <input type="text" id="componentType" name="componentType" class="form-control" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="isTaxable">isTaxable</label>
+                        <select id="isTaxable" name="isTaxable" class="form-control" required>
+                            <option value="No" selected>No</option>
+                            <option value="Yes">Yes</option>
+                        </select>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">Save</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/salarycomponent.js"></script>
+}

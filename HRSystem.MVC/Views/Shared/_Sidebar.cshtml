@@ -1,6 +1,13 @@
+@* @{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+} *@
+
 @{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var hrControllers = new[] { "Employees", "Departments", "EmployeeAssignments", "Grades", "EmployeeGrades", "SalaryComponents" };
+    var isHRSectionActive = hrControllers.Contains(controller);
 }
+
 <aside class="main-sidebar sidebar-dark-primary elevation-4">
     <!-- Brand Logo -->
     <a href="/" class="brand-link">
@@ -15,10 +22,10 @@
 
                 <!-- HR Management Menu -->
 
-                <li
-                    class="nav-item has-treeview @(controller.StartsWith("Employee") || controller == "Departments" ? "menu-open" : "")">
-                    <a href="#"
-                        class="nav-link @(controller.StartsWith("Employee") || controller == "Departments" ? "active" : "")">
+
+                <li class="nav-item has-treeview @(isHRSectionActive ? "menu-open" : "")">
+                    <a href="#" class="nav-link @(isHRSectionActive ? "active" : "")">
+
 
                         <i class="nav-icon fas fa-user-cog"></i>
                         <p>
@@ -31,28 +38,42 @@
                             <a href="@Url.Action("Index", "Employees")"
                                 class="nav-link @(controller == "Employees" ? "active" : "")">
                                 <i class="far fa-circle nav-icon"></i>
-                                <p>Emp Mgmt.</p>
+                                <p>Emp. Mgmt.</p>
                             </a>
                         </li>
                         <li class="nav-item">
                             <a href="@Url.Action("Index", "Departments")"
                                 class="nav-link @(controller == "Departments" ? "active" : "")">
                                 <i class="far fa-circle nav-icon"></i>
-                                <p>Department Mgmt.</p>
+                                <p>Dept. Mgmt.</p>
                             </a>
                         </li>
                         <li class="nav-item">
                             <a href="@Url.Action("Index", "EmployeeAssignments")"
                                 class="nav-link @(controller == "EmployeeAssignments" ? "active" : "")">
                                 <i class="far fa-circle nav-icon"></i>
-                                <p>Emp Assign Mgmt.</p>
+                                <p>Emp. Dept. Assign.</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="@Url.Action("Index", "Grades")"
+                                class="nav-link @(controller == "Grades" ? "active" : "")">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>Grd. Mgmt.</p>
                             </a>
                         </li>
                         <li class="nav-item">
                             <a href="@Url.Action("Index", "EmployeeGrades")"
                                 class="nav-link @(controller == "EmployeeGrades" ? "active" : "")">
                                 <i class="far fa-circle nav-icon"></i>
-                                <p>Emp Grade Mgmt.</p>
+                                <p>Emp. Grd. Assign.</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="@Url.Action("Index", "SalaryComponents")"
+                                class="nav-link @(controller == "SalaryComponents" ? "active" : "")">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>Sal. Comp. Mgmt.</p>
                             </a>
                         </li>
                     </ul>

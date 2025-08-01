@@ -61,6 +61,31 @@ $(document).ready(function () {
     ],
   });
 
+  $(".btn-secondary[data-dismiss='modal']").click(function () {
+    debugger;
+    // Clear error indicators
+    resetFormErrors("#assignmentForm");
+  });
+
+  function resetFormErrors(formSelector) {
+    const form = document.querySelector(formSelector);
+
+    if (!form) return;
+
+    // Reset aria-invalid attributes on inputs and selects
+    const elementsToReset = form.querySelectorAll("input, select, textarea");
+    elementsToReset.forEach((el) => {
+      el.setAttribute("aria-invalid", "false");
+      el.classList.remove("error"); // remove error class if applied
+    });
+
+    // Hide error labels
+    const errorLabels = form.querySelectorAll("label.error");
+    errorLabels.forEach((label) => {
+      label.style.display = "none";
+    });
+  }
+
   $("#assignmentForm").validate({
     rules: {
       EmployeeID: "required",
@@ -79,6 +104,8 @@ $(document).ready(function () {
   $("#btnAdd").click(function (e) {
     debugger;
     e.preventDefault();
+    // Clear error indicators
+    resetFormErrors("#assignmentForm");
     $("#assignmentForm")[0].reset();
     $("#EmpDeptID").val("");
     $("#assignmentModalLabel").text("Assign Employee");
@@ -87,7 +114,9 @@ $(document).ready(function () {
   });
 
   $("#assignmentTable tbody").on("click", ".btn-edit", function (e) {
-    debugger;
+  debugger;
+    // Clear error indicators
+    resetFormErrors("#assignmentForm");
     e.preventDefault();
     const id = $(this).data("id");
     $.get(`/EmployeeAssignments/Get/${id}`, function (data) {

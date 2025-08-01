@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("HRSystem.MVC")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+62b21251cb851939ae30230e1b54418b3601c8a3")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ffbe2b1cde9e0bee089756b73d4efedda0633e17")]
 [assembly: System.Reflection.AssemblyProductAttribute("HRSystem.MVC")]
 [assembly: System.Reflection.AssemblyTitleAttribute("HRSystem.MVC")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

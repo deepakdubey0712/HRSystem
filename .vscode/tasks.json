@@ -1,0 +1,22 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build-webapi",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "build",
+        "${workspaceFolder}/HRSystem.WebAPI/HRSystem.WebAPI.csproj"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "build-mvc",
+      "command": "dotnet",
+      "type": "process",
+      "args": ["build", "${workspaceFolder}/HRSystem.MVC/HRSystem.MVC.csproj"],
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}

@@ -22,6 +22,7 @@ C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\
 C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\net9.0\scopedcss\Views\Shared\_Layout.cshtml.rz.scp.css
 C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\net9.0\scopedcss\bundle\HRSystem.MVC.styles.css
 C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\net9.0\scopedcss\projectbundle\HRSystem.MVC.bundle.scp.css
+C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\net9.0\compressed\24z1htdfwj-wb1ym5mvur.gz
 C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\net9.0\compressed\6vwrfxuofm-b9sayid5wm.gz
 C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\net9.0\compressed\bmj990jmaq-3w7jejt5b1.gz
 C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\net9.0\compressed\9bwcp0q2qv-1za78g898y.gz
@@ -73,6 +74,11 @@ C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\
 C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\net9.0\compressed\4wx8hy20mi-uancrjmvbm.gz
 C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\net9.0\compressed\ypy4b10og4-ewxs63z90j.gz
 C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\net9.0\compressed\304xnee7xz-61n19gt1b8.gz
+C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\net9.0\compressed\pxubwflprb-tmxqz2oyi9.gz
+C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\net9.0\compressed\mz02idxnch-677zi70ecd.gz
+C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\net9.0\compressed\tvrq7szjew-ahyjgp874q.gz
+C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\net9.0\compressed\wnjtbzgosn-1m54kv1u98.gz
+C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\net9.0\compressed\dd0xho9z6b-439k1sujb3.gz
 C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\net9.0\compressed\jh3u70mnxh-xtxxf3hu2r.gz
 C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\net9.0\compressed\1jhmshda1j-bqjiyaj88i.gz
 C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\net9.0\compressed\b6adq64q6c-c2jlpeoesf.gz
@@ -144,8 +150,4 @@ C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\
 C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\net9.0\HRSystem.MVC.pdb
 C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\net9.0\HRSystem.MVC.genruntimeconfig.cache
 C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\net9.0\ref\HRSystem.MVC.dll
-C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\net9.0\compressed\mz02idxnch-677zi70ecd.gz
-C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\net9.0\compressed\tvrq7szjew-ahyjgp874q.gz
-C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\net9.0\compressed\24z1htdfwj-wb1ym5mvur.gz
-C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\net9.0\compressed\pxubwflprb-tmxqz2oyi9.gz
-C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\net9.0\compressed\wnjtbzgosn-5z6pykg8qk.gz
+C:\Users\ddubey2\OneDrive - Capgemini\Documents\HRSystem\HRSystem.MVC\obj\Debug\net9.0\compressed\rdjraabvdx-3yuny5plwv.gz

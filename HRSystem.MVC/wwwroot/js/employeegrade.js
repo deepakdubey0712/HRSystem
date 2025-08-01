@@ -1,6 +1,6 @@
 $(document).ready(function () {
   loadEmployees();
-  //loadGrades();
+  loadGrades();
   $("#gradeTable").DataTable({
     responsive: true,
     autoWidth: false,
@@ -17,8 +17,19 @@ $(document).ready(function () {
     },
     columns: [
       { data: "employeeGradeID" },
-      { data: "employeeID" },
-      { data: "gradeID" },
+      {
+        data: "employeeID",
+        render: function (data, type, row) {
+          return row.employee ? row.employee.name : "N/A";
+        },
+      },
+      {
+        data: "gradeID",
+        render: function (data, type, row) {
+          return row.grade ? row.grade.gradeName : "N/A";
+        },
+      },
+
       {
         data: "startDate",
         render: (data) =>
@@ -39,8 +50,35 @@ $(document).ready(function () {
     ],
   });
 
+  $(".btn-secondary[data-dismiss='modal']").click(function () {
+    // Clear error indicators
+    resetFormErrors("#gradeForm");
+  });
+
+  function resetFormErrors(formSelector) {
+    const form = document.querySelector(formSelector);
+
+    if (!form) return;
+
+    // Reset aria-invalid attributes on inputs and selects
+    const elementsToReset = form.querySelectorAll("input, select, textarea");
+    elementsToReset.forEach((el) => {
+      el.setAttribute("aria-invalid", "false");
+      el.classList.remove("error"); // remove error class if applied
+    });
+
+    // Hide error labels
+    const errorLabels = form.querySelectorAll("label.error");
+    errorLabels.forEach((label) => {
+      label.style.display = "none";
+    });
+  }
+
   $("#btnAddGrade").click(function (e) {
     debugger;
+    // Clear error indicators
+    resetFormErrors("#gradeForm");
+
     e.preventDefault();
     $("#gradeForm")[0].reset();
     $("#EmployeeGradeID").val("");
@@ -51,6 +89,8 @@ $(document).ready(function () {
 
   $("#gradeTable tbody").on("click", ".edit", function (e) {
     debugger;
+    // Clear error indicators
+    resetFormErrors("#gradeForm");
     e.preventDefault();
     const id = $(this).data("id");
     $.get(`/EmployeeGrades/Get/${id}`, function (data) {
@@ -92,6 +132,21 @@ $(document).ready(function () {
     });
   });
 
+  $("#gradeForm").validate({
+    rules: {
+      EmployeeID: "required",
+      GradeID: "required",
+      StartDate: "required",
+      EndDate: "required",
+    },
+    messages: {
+      EmployeeID: "Please select an employee",
+      GradeID: "Please select a grade",
+      StartDate: "Please enter a start date",
+      EndDate: "Please enter an end date",
+    },
+  });
+
   $("#gradeForm").submit(function (e) {
     debugger;
     e.preventDefault();
@@ -117,7 +172,7 @@ $(document).ready(function () {
         $("#gradeTable").DataTable().ajax.reload();
       },
       error: function (xhr) {
-        alert("Error saving grade: " + xhr.responseText);
+        // alert("Error saving grade: " + xhr.responseText);
       },
     });
   });

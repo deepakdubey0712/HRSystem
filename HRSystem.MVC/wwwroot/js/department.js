@@ -37,9 +37,34 @@ $(document).ready(function () {
     ],
   });
 
+   $(".btn-secondary[data-dismiss='modal']").click(function () {
+    // Clear error indicators
+    resetFormErrors("#gradeForm");
+  });
+
+  function resetFormErrors(formSelector) {
+    const form = document.querySelector(formSelector);
+
+    if (!form) return;
+
+    // Reset aria-invalid attributes on inputs and selects
+    const elementsToReset = form.querySelectorAll("input, select, textarea");
+    elementsToReset.forEach((el) => {
+      el.setAttribute("aria-invalid", "false");
+      el.classList.remove("error"); // remove error class if applied
+    });
+
+    // Hide error labels
+    const errorLabels = form.querySelectorAll("label.error");
+    errorLabels.forEach((label) => {
+      label.style.display = "none";
+    });
+  }
+
   // Add Department
   $("#btnAdd").click(function (e) {
-    debugger;
+     // Clear error indicators
+    resetFormErrors("#departmentForm");
     e.preventDefault();
     $("#departmentForm")[0].reset();
     $("#DepartmentID").val("");
@@ -51,6 +76,8 @@ $(document).ready(function () {
   // Edit Department
   $("#departmentTable tbody").on("click", ".edit", function (e) {
     debugger;
+    // Clear error indicators
+    resetFormErrors("#departmentForm");
     e.preventDefault();
     $('#departmentForm button[type="submit"]').text("Update");
     const id = $(this).data("id");

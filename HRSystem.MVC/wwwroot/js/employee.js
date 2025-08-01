@@ -33,9 +33,36 @@ $(document).ready(function () {
     ],
   });
 
-  $("#btnAdd").click(function (e) {
-    e.preventDefault();
+   $(".btn-secondary[data-dismiss='modal']").click(function () {
+    debugger;
+    // Clear error indicators
+    resetFormErrors("#employeeForm");
+  });
 
+  function resetFormErrors(formSelector) {
+    const form = document.querySelector(formSelector);
+
+    if (!form) return;
+
+    // Reset aria-invalid attributes on inputs and selects
+    const elementsToReset = form.querySelectorAll("input, select, textarea");
+    elementsToReset.forEach((el) => {
+      el.setAttribute("aria-invalid", "false");
+      el.classList.remove("error"); // remove error class if applied
+    });
+
+    // Hide error labels
+    const errorLabels = form.querySelectorAll("label.error");
+    errorLabels.forEach((label) => {
+      label.style.display = "none";
+    });
+  }
+
+  $("#btnAdd").click(function (e) {
+    debugger;
+    e.preventDefault();
+    // Clear error indicators
+    resetFormErrors("#employeeForm");
     const form = $("#employeeForm")[0];
     if (form) {
       form.reset();
@@ -50,7 +77,9 @@ $(document).ready(function () {
   });
 
   $("#employeeTable").on("click", ".edit", function (e) {
-    debugger;
+  debugger;
+    // Clear error indicators
+    resetFormErrors("#employeeForm");
     e.preventDefault();
     $('#employeeForm button[type="submit"]').text("Update");
     const id = $(this).data("id");

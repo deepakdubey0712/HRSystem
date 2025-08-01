@@ -1,0 +1,46 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+
+    {
+      "name": "Launch WebAPI",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-webapi",
+      "program": "${workspaceFolder}/HRSystem.WebAPI/bin/Debug/net9.0/HRSystem.WebAPI.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/HRSystem.WebAPI",
+      "stopAtEntry": false,
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+(https?://\\S+)"
+      },
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    },
+    {
+      "name": "Launch MVC",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-mvc",
+      "program": "${workspaceFolder}/HRSystem.MVC/bin/Debug/net9.0/HRSystem.MVC.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/HRSystem.MVC",
+      "stopAtEntry": false,
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+(https?://\\S+)"
+      },
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Launch Both (WebAPI + MVC)",
+      "configurations": ["Launch WebAPI", "Launch MVC"]
+    }
+  ]
+}

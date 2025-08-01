@@ -6,6 +6,25 @@ h2 {
   font-size: 2rem;
 }
 
+/* Target input fields, selects, and other form elements directly */
+input.error,
+select.error,
+textarea.error {
+  border-color: #dc3545 !important;
+  background-color: #fff0f0 !important;
+  font-weight: 300 !important;
+  color: #212529 !important;
+  font-size: 0.875em !important;
+}
+
+/* Style error messages (e.g., under the input) */
+.error {
+  color: #dc3545 !important;
+  font-weight: 300 !important;
+  font-size: 0.875em !important;
+}
+
+
 @media (max-width: 768px) {
   h2 {
     font-size: 1.5rem;

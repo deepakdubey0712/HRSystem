@@ -24,10 +24,12 @@ namespace HRSystem.WebAPI.Models
         [DataType(DataType.Currency)]
         public decimal Amount { get; set; }
 
-        // Navigation properties (optional, if using EF Core relationships)
-        // public Employee? Employee { get; set; }
+        
 
-        // [ForeignKey("componentid")]
-        // public SalaryComponent? SalaryComponent { get; set; }
+        //Navigation properties (optional, if using EF Core relationships)
+        public Employee? Employee { get; set; }
+
+        [ForeignKey("componentid")]
+        public SalaryComponent? Component { get; set; }
     }
 }
