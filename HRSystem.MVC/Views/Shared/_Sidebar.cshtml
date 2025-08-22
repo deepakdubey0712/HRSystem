@@ -1,85 +1,28 @@
-@* @{
-    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
-} *@
+@using HRSystem.MVC.DTO
+@using System.Text.Json
 
 @{
-    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
-    var hrControllers = new[] { "Employees", "Departments", "EmployeeAssignments", "Grades", "EmployeeGrades", "SalaryComponents" };
-    var isHRSectionActive = hrControllers.Contains(controller);
+    var menusJson = Context.Session.GetString("Menus");
+    var menus = string.IsNullOrEmpty(menusJson)
+    ? new List<MenuDTO>()
+    : JsonSerializer.Deserialize<List<MenuDTO>>(menusJson);
 }
 
+
 <aside class="main-sidebar sidebar-dark-primary elevation-4">
-    <!-- Brand Logo -->
-    <a href="/" class="brand-link">
+    <a href="#" class="brand-link" onclick="event.preventDefault();">
         <span class="brand-text font-weight-light">HR System</span>
     </a>
-
-    <!-- Sidebar -->
     <div class="sidebar">
-        <!-- Sidebar Menu -->
         <nav class="mt-2">
-            <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+            <partial name="_MenuPartial" model="menus" />
 
-                <!-- HR Management Menu -->
-
-
-                <li class="nav-item has-treeview @(isHRSectionActive ? "menu-open" : "")">
-                    <a href="#" class="nav-link @(isHRSectionActive ? "active" : "")">
-
-
-                        <i class="nav-icon fas fa-user-cog"></i>
-                        <p>
-                            HR Mgmt.
-                            <i class="right fas fa-angle-left"></i>
-                        </p>
-                    </a>
-                    <ul class="nav nav-treeview">
-                        <li class="nav-item">
-                            <a href="@Url.Action("Index", "Employees")"
-                                class="nav-link @(controller == "Employees" ? "active" : "")">
-                                <i class="far fa-circle nav-icon"></i>
-                                <p>Emp. Mgmt.</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="@Url.Action("Index", "Departments")"
-                                class="nav-link @(controller == "Departments" ? "active" : "")">
-                                <i class="far fa-circle nav-icon"></i>
-                                <p>Dept. Mgmt.</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="@Url.Action("Index", "EmployeeAssignments")"
-                                class="nav-link @(controller == "EmployeeAssignments" ? "active" : "")">
-                                <i class="far fa-circle nav-icon"></i>
-                                <p>Emp. Dept. Assign.</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="@Url.Action("Index", "Grades")"
-                                class="nav-link @(controller == "Grades" ? "active" : "")">
-                                <i class="far fa-circle nav-icon"></i>
-                                <p>Grd. Mgmt.</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="@Url.Action("Index", "EmployeeGrades")"
-                                class="nav-link @(controller == "EmployeeGrades" ? "active" : "")">
-                                <i class="far fa-circle nav-icon"></i>
-                                <p>Emp. Grd. Assign.</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="@Url.Action("Index", "SalaryComponents")"
-                                class="nav-link @(controller == "SalaryComponents" ? "active" : "")">
-                                <i class="far fa-circle nav-icon"></i>
-                                <p>Sal. Comp. Mgmt.</p>
-                            </a>
-                        </li>
-                    </ul>
-                </li>
-
-            </ul>
         </nav>
     </div>
 </aside>
+@* <script>
+    $(document).ready(function () {
+        // Initialize sidebar menu
+        $('.nav-sidebar').tree();
+    });
+</script> *@

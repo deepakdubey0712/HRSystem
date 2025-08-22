@@ -1,15 +1,19 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
+using HRSystem.WebAPI.Data;
+using HRSystem.WebAPI.Models;
 
 public class ExceptionMiddleware
 {
     private readonly RequestDelegate _next;
     private readonly ILogger<ExceptionMiddleware> _logger;
+    private readonly IServiceProvider _serviceProvider;
 
-    public ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddleware> logger)
+    public ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddleware> logger, IServiceProvider serviceProvider)
     {
         _next = next;
         _logger = logger;
+        _serviceProvider = serviceProvider;
     }
 
     public async Task InvokeAsync(HttpContext httpContext)
@@ -21,6 +25,23 @@ public class ExceptionMiddleware
         catch (Exception ex)
         {
             _logger.LogError(ex, "Unhandled exception occurred.");
+
+            // Create a scope to resolve scoped services like AppDbContext
+            using (var scope = _serviceProvider.CreateScope())
+            {
+                var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+                var errorLog = new ErrorLog
+                {
+                    Message = ex.Message,
+                    StackTrace = ex.StackTrace ?? string.Empty,
+                    Path = httpContext.Request.Path
+                };
+
+                dbContext.ErrorLogs.Add(errorLog);
+                await dbContext.SaveChangesAsync();
+            }
+
             await HandleExceptionAsync(httpContext, ex);
         }
     }
@@ -60,6 +81,5 @@ public class ExceptionMiddleware
 
         var json = JsonSerializer.Serialize(response);
         return context.Response.WriteAsync(json);
-
     }
 }

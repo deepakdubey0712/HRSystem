@@ -1,0 +1,70 @@
+@using HRSystem.MVC.DTO
+@{
+    ViewData["Title"] = "Payslip Management";
+    var currentYear = DateTime.Now.Year;
+}
+
+<h2>Payslip Management</h2>
+
+<form id="generatePayslipForm" method="post">
+    <div class="form-row">
+        <div class="form-group col-md-4">
+            <label for="EmployeeID">Employee</label>
+            @* <select class="form-control" id="EmployeeID" name="EmployeeID" required>
+                <option value="">-- Select Employee --</option>
+            </select> *@
+            <select class="form-control" id="EmployeeID" name="EmployeeID" required>
+                <option value="">-- Select Employee --</option>
+                @if (ViewBag.Employees is List<EmployeeDTO> employees)
+                {
+                    foreach (var emp in employees)
+                    {
+                        <option value="@emp.EmployeeID" data-name="@emp.Name">@emp.Name</option>
+                    }
+                }
+
+            </select>
+
+            <input type="hidden" id="employeeName" name="Name" />
+
+        </div>
+
+        <div class="form-group col-md-4">
+            <label for="Month">Month</label>
+            <select class="form-control" id="Month" name="Month" required>
+                @for (int m = 1; m <= 12; m++)
+                {
+                    <option value="@m">@System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="form-group col-md-4">
+            <label for="Year">Year</label>
+            <select class="form-control" id="Year" name="Year" required>
+                <option value="@currentYear">@currentYear</option>
+                <option value="@(currentYear - 1)">@(currentYear - 1)</option>
+            </select>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Generate Payslip</button>
+</form>
+<div class="card card-primary mt-4" id="payslipCard" style="display:none;">
+    <div class="card-header">
+        @* <h3 class="card-title">Generated Payslip</h3> *@
+    </div>
+    <div class="card-body">
+        <!-- Payslip details will be injected here -->
+    </div>
+    <div class="card-footer text-right">
+        <button id="exportPdfBtn" class="btn btn-danger">Export to PDF</button>
+    </div>
+
+</div>
+
+
+@section Scripts {
+    <script src="~/js/payslip.js"></script>
+}

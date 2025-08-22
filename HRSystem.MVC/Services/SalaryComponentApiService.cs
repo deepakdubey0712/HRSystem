@@ -3,10 +3,9 @@ using HRSystem.MVC.Models;
 public class SalaryComponentApiService
 {
     private readonly HttpClient _httpClient;
-
-    public SalaryComponentApiService(HttpClient httpClient)
+    public SalaryComponentApiService(IHttpClientFactory httpClientFactory)
     {
-        _httpClient = httpClient;
+        _httpClient = httpClientFactory.CreateClient(nameof(SalaryComponentApiService));
     }
 
     public async Task<List<SalaryComponent>> GetAllAsync() =>

@@ -1,9 +1,25 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 
+@using System.IdentityModel.Tokens.Jwt
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Http
+
+
+
 <head>
     <meta charset="utf-8" />
-    <title>@ViewData["Title"] - HR System</title>
+    @* <title>@ViewData["Title"] - HR System</title> *@
+    @* <a href="#" onclick="event.preventDefault();">HR System</a> *@
+    @* @if (User?.Identity != null && User.Identity.IsAuthenticated)
+    {
+        <a class="navbar-brand" asp-controller="Dashboard" asp-action="Index">HR System</a>
+    }
+    else
+    {
+        <span class="navbar-brand">HR System</span>
+    } *@
+
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <meta name="csrf-token" content="@Html.AntiForgeryToken().ToString()" />
 
@@ -28,7 +44,24 @@
                     </a>
                 </li>
             </ul>
+
+            <!-- Right navbar links -->
+
+            @inject IHttpContextAccessor HttpContextAccessor
+            @if (HttpContextAccessor?.HttpContext?.User?.Identity != null &&
+                        HttpContextAccessor.HttpContext.User.Identity.IsAuthenticated)
+            {
+                <ul class="navbar-nav logout ms-auto">
+                    <li class="nav-item">
+                        <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Logout</button>
+                        </form>
+                    </li>
+                </ul>
+            }
+
         </nav>
+     
 
         <!-- Sidebar -->
         <partial name="_Sidebar" />

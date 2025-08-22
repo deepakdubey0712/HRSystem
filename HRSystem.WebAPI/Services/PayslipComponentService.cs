@@ -17,7 +17,7 @@ namespace HRSystem.WebAPI.Services
             return await _repository.GetByPayslipIdAsync(payslipId);
         }
 
-        public async Task AddAsync(PayslipComponentDTO dto)
+        public async Task AddAsync(PayslipComponentCreateDTO  dto)
         {
             await _repository.AddAsync(dto);
         }

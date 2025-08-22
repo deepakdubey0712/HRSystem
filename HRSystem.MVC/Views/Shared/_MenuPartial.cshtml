@@ -1,0 +1,21 @@
+@using HRSystem.MVC.DTO
+@model List<MenuDTO>
+
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var menus = Model ?? new List<MenuDTO>(); // ✅ Prevent null reference
+}
+
+<ul class="nav nav-pills nav-sidebar flex-column">
+    @foreach (var menu in menus)
+    {
+        <li class="nav-item">
+            <a href="@Url.Action(menu.ActionName ?? "Index", menu.ControllerName)"
+               class="nav-link @(controller == menu.ControllerName ? "active" : "")">
+                <i class="nav-icon @(menu.Icon ?? "far fa-circle")"></i>
+                <p>@menu.Label</p>
+            </a>
+        </li>
+    }
+</ul>
+

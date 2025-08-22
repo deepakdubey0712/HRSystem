@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 
 namespace HRSystem.WebAPI.Models
 {
@@ -24,6 +25,8 @@ namespace HRSystem.WebAPI.Models
         public bool IsTaxable { get; set; }
 
         // Optional: Navigation property for related employee salaries
-        // public ICollection<EmployeeSalary>? EmployeeSalaries { get; set; }
+
+        [JsonIgnore]
+        public ICollection<EmployeeSalary>? EmployeeSalaries { get; set; }
     }
 }

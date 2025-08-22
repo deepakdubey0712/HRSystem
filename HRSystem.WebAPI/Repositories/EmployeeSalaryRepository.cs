@@ -12,7 +12,15 @@ public class EmployeeSalaryRepository : IEmployeeSalaryRepository
         _context = context;
     }
 
-    public async Task<IEnumerable<EmployeeSalary>> GetEmployeeSalariesAsync() => await _context.EmployeeSalaries.ToListAsync();
+
+    public async Task<IEnumerable<EmployeeSalary>> GetEmployeeSalariesAsync()
+    {
+        return await _context.EmployeeSalaries
+            .Include(e => e.Employee)
+            .Include(e => e.Component)
+            .ToListAsync();
+    }
+
     public async Task AddEmployeeSalaryAsync(EmployeeSalary employeeSalary)
     {
         await _context.EmployeeSalaries.AddAsync(employeeSalary);

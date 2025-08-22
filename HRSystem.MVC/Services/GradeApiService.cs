@@ -4,10 +4,11 @@ public class GradeApiService
 {
     private readonly HttpClient _httpClient;
 
-    public GradeApiService(HttpClient httpClient)
+    public GradeApiService(IHttpClientFactory httpClientFactory)
     {
-        _httpClient = httpClient;
+        _httpClient = httpClientFactory.CreateClient(nameof(GradeApiService));
     }
+
 
     public async Task<List<Grade>> GetAllAsync() =>
         await _httpClient.GetFromJsonAsync<List<Grade>>("GradeManagement") ?? new List<Grade>();

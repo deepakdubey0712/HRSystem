@@ -19,7 +19,7 @@ public class PayslipComponentRepository : IPayslipComponentRepository
             .ToListAsync();
     }
 
-    public async Task AddAsync(PayslipComponentDTO dto)
+    public async Task AddAsync(PayslipComponentCreateDTO dto)
     {
         var component = new PayslipComponent
         {

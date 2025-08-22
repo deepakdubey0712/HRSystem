@@ -14,7 +14,12 @@ public class SalaryComponentRepository
     }
 
     public async Task<IEnumerable<SalaryComponent>> GetAllAsync()
-        => await _context.SalaryComponents.ToListAsync();
+    {
+        return await _context.SalaryComponents
+            .Include(sc => sc.EmployeeSalaries)
+            .ToListAsync();
+    }
+
 
     public async Task<SalaryComponent?> GetByIdAsync(int id)
         => await _context.SalaryComponents.FindAsync(id);

@@ -1,55 +1,164 @@
+using System.Text;
+using HRSystem.MVC.Models;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Mvc.Authorization;
+using Microsoft.IdentityModel.Tokens;
+using HRSystem.MVC.Helpers;
+
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authentication.Cookies;
+
+
+
+// Create builder
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+
+// // Register DbContext
+// builder.Services.AddDbContext<AppDbContext>(options =>
+//     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+
+// // Register Identity
+// builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+//     .AddEntityFrameworkStores<AppDbContext>()
+//     .AddDefaultTokenProviders();
+
+
+
+// Load JWT settings
+var jwtSettings = builder.Configuration.GetSection("Jwt");
+var key = jwtSettings["Key"];
+var issuer = jwtSettings["Issuer"];
+var audience = jwtSettings["Audience"];
+
+if (string.IsNullOrWhiteSpace(key))
+    throw new InvalidOperationException("JWT Key is missing or empty in appsettings.json.");
+
+// Base URI for WebAPI
+var apiBaseUri = new Uri("https://localhost:5001/api/");
+
+// Add session and context access
+// Add services
 builder.Services.AddControllersWithViews();
-builder.Services.AddHttpClient<EmployeeApiService>(client =>
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddDistributedMemoryCache();
+
+
+// Add JWT handler
+builder.Services.AddTransient<JwtAuthorizationHandler>();
+
+builder.Services.AddHttpClient("AuthAPI", client =>
 {
-    client.BaseAddress = new Uri("http://localhost:5000/api/");
+    client.BaseAddress = apiBaseUri;
+}).AddHttpMessageHandler<JwtAuthorizationHandler>();
+
+// Register API services with JWT handler
+var apiServices = new[]
+{
+    typeof(EmployeeApiService),
+    typeof(DepartmentApiService),
+    typeof(EmployeeAssignmentApiService),
+    typeof(EmployeeGradeApiService),
+    typeof(GradeApiService),
+    typeof(SalaryComponentApiService),
+    typeof(PayslipApiService),
+    typeof(RoleApiService),
+    typeof(MenuApiService)
+};
+
+foreach (var serviceType in apiServices)
+{
+    builder.Services.AddHttpClient(serviceType.Name, client =>
+    {
+        client.BaseAddress = apiBaseUri;
+    }).AddHttpMessageHandler<JwtAuthorizationHandler>();
+
+    builder.Services.AddTransient(serviceType);
+}
+
+// // MVC with global [Authorize]
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.Add(new AuthorizeFilter());
 });
 
-builder.Services.AddHttpClient<DepartmentApiService>(client =>
+// Authentication
+// builder.Services.AddAuthentication(options =>
+// {
+//     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+//     options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+// }).AddJwtBearer(options =>
+// {
+//     options.TokenValidationParameters = new TokenValidationParameters
+//     {
+//         ValidateIssuer = true,
+//         ValidateAudience = true,
+//         ValidateLifetime = true,
+//         ValidateIssuerSigningKey = true,
+//         ValidIssuer = issuer,
+//         ValidAudience = audience,
+//         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key))
+//     };
+// });
+
+builder.Services.AddAuthentication(options =>
 {
-    client.BaseAddress = new Uri("http://localhost:5000/api/");
+    options.DefaultAuthenticateScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+}).AddCookie(options =>
+{
+    options.LoginPath = "/Auth/Login";
+    options.LogoutPath = "/Auth/Logout";
 });
 
-builder.Services.AddHttpClient<EmployeeAssignmentApiService>(client =>
+
+builder.Services.AddAuthorization();// very imp
+
+builder.Services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
+
+
+// Scoped services
+builder.Services.AddScoped<PdfGenerator>();
+builder.Services.AddScoped<UserRoleService>();
+builder.Services.AddScoped<EmployeeService>();
+
+
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
 {
-    client.BaseAddress = new Uri("http://localhost:5000/api/");
-});
-builder.Services.AddHttpClient<EmployeeGradeApiService>(client =>
-{
-    client.BaseAddress = new Uri("http://localhost:5000/api/");
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
 });
 
-builder.Services.AddHttpClient<GradeApiService>(client =>
-{
-    client.BaseAddress = new Uri("http://localhost:5000/api/");
-});
-builder.Services.AddHttpClient<SalaryComponentApiService>(client =>
-{
-    client.BaseAddress = new Uri("http://localhost:5000/api/");
-});
+
+// Build app
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (!app.Environment.IsDevelopment())
+// Middleware pipeline
+if (app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+    app.UseExceptionHandler(new ExceptionHandlerOptions
+    {
+        ExceptionHandlingPath = "/Home/Error",
+        AllowStatusCode404Response = true
+    });
+  
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 app.UseRouting();
 
+app.UseSession();
+app.UseAuthentication();
 app.UseAuthorization();
-
-app.MapStaticAssets();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}").WithStaticAssets();
-
-app.UseDeveloperExceptionPage();
-
+    pattern: "{controller=Auth}/{action=Login}/{id?}");
 app.Run();
+

@@ -20,7 +20,7 @@ public class PayslipBreakdownController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Add([FromBody] PayslipComponentDTO dto)
+    public async Task<IActionResult> Add([FromBody] PayslipComponentCreateDTO dto)
     {
         await _service.AddAsync(dto);
         return CreatedAtAction(nameof(GetByPayslipId), new { payslipId = dto.PayslipID }, dto);

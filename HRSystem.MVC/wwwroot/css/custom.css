@@ -6,6 +6,45 @@ h2 {
   font-size: 2rem;
 }
 
+/* Shrink table layout */
+table.compact-table {
+  font-size: 0.75rem;
+  margin-top: 10px;
+}
+
+/* Reduce padding in cells */
+table.compact-table th,
+table.compact-table td {
+  padding: 4px 6px !important;
+}
+
+.logout {
+  flex-grow: 1;
+  justify-content: flex-end;
+}
+
+/* Responsive tweak for smaller screens */
+@media (max-width: 768px) {
+  table.compact-table {
+    font-size: 0.875rem; /* or try 14px */
+  }
+
+  .table,
+  .form-control {
+    font-size: 0.875rem; /* or try 14px */
+  }
+
+  table.compact-table th,
+  table.compact-table td {
+    padding: 0.5rem !important; /* default is usually 0.75rem */
+  }
+
+  .table td,
+  .table th {
+    padding: 0.5rem !important; /* default is usually 0.75rem */
+  }
+}
+
 /* Target input fields, selects, and other form elements directly */
 input.error,
 select.error,
@@ -24,10 +63,18 @@ textarea.error {
   font-size: 0.875em !important;
 }
 
-
 @media (max-width: 768px) {
   h2 {
     font-size: 1.5rem;
+  }
+  .btn i {
+    margin-right: 6px; /* Space between icon and text */
+    vertical-align: middle; /* Align icon with text */
+    font-size: 0.875rem; /* Match button font size */
+  }
+  .btn-sm {
+    padding: 2px 8px;
+    font-size: 0.75rem;
   }
 }
 
@@ -35,11 +82,29 @@ textarea.error {
   body {
     font-size: 0.9rem;
   }
+  .btn i {
+    margin-right: 6px; /* Space between icon and text */
+    vertical-align: middle; /* Align icon with text */
+    font-size: 0.875rem; /* Match button font size */
+  }
+  .btn-sm {
+    padding: 2px 8px;
+    font-size: 0.75rem;
+  }
 }
 
 @media (min-width: 1200px) {
   body {
     font-size: 1.1rem;
+  }
+  .btn i {
+    margin-right: 6px; /* Space between icon and text */
+    vertical-align: middle; /* Align icon with text */
+    font-size: 0.875rem; /* Match button font size */
+  }
+  .btn-sm {
+    padding: 2px 8px;
+    font-size: 0.75rem;
   }
 }
 
@@ -48,5 +113,14 @@ textarea.error {
     -ms-flex: 0 0 100% !important;
     flex: 0 0 100% !important;
     max-width: 100% !important;
+  }
+  .btn i {
+    margin-right: 6px; /* Space between icon and text */
+    vertical-align: middle; /* Align icon with text */
+    font-size: 0.875rem; /* Match button font size */
+  }
+  .btn-sm {
+    padding: 2px 8px;
+    font-size: 0.75rem;
   }
 }

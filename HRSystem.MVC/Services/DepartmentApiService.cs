@@ -4,10 +4,11 @@ public class DepartmentApiService
 {
     private readonly HttpClient _httpClient;
 
-    public DepartmentApiService(HttpClient httpClient)
+    public DepartmentApiService(IHttpClientFactory httpClientFactory)
     {
-        _httpClient = httpClient;
+        _httpClient = httpClientFactory.CreateClient(nameof(DepartmentApiService));
     }
+
 
     public async Task<List<Department>> GetAllAsync() =>
         await _httpClient.GetFromJsonAsync<List<Department>>("departments") ?? new List<Department>();

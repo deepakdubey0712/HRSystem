@@ -1,0 +1,113 @@
+1. Create a PostgreSQL Table
+
+CREATE TABLE ErrorLogs (
+    Id SERIAL PRIMARY KEY,
+    Message TEXT NOT NULL,
+    StackTrace TEXT,
+    Path TEXT,
+    Timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+2. Create a Model Class
+
+public class ErrorLog
+{
+    public int Id { get; set; }
+    public string Message { get; set; }
+    public string StackTrace { get; set; }
+    public string Path { get; set; }
+    public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+}
+
+3. Add DbContext
+
+public class AppDbContext : DbContext
+{
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+
+    public DbSet<ErrorLog> ErrorLogs { get; set; }
+}
+
+
+Register it in Startup.cs or Program.cs
+
+services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(Configuration.GetConnectionString("DefaultConnection")));
+
+4. Modify Middleware to Use DbContext
+
+public class ExceptionMiddleware
+{
+    private readonly RequestDelegate _next;
+    private readonly ILogger<ExceptionMiddleware> _logger;
+    private readonly AppDbContext _dbContext;
+
+    public ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddleware> logger, AppDbContext dbContext)
+    {
+        _next = next;
+        _logger = logger;
+        _dbContext = dbContext;
+    }
+
+    public async Task InvokeAsync(HttpContext httpContext)
+    {
+        try
+        {
+            await _next(httpContext);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Unhandled exception occurred.");
+
+            // Save to PostgreSQL
+            var errorLog = new ErrorLog
+            {
+                Message = ex.Message,
+                StackTrace = ex.StackTrace,
+                Path = httpContext.Request.Path
+            };
+
+            _dbContext.ErrorLogs.Add(errorLog);
+            await _dbContext.SaveChangesAsync();
+
+            await HandleExceptionAsync(httpContext, ex);
+        }
+    }
+
+    private static Task HandleExceptionAsync(HttpContext context, Exception exception)
+    {
+        context.Response.ContentType = "application/json";
+
+        int statusCode;
+        string message;
+
+        switch (exception)
+        {
+            case KeyNotFoundException:
+                statusCode = StatusCodes.Status404NotFound;
+                message = exception.Message;
+                break;
+
+            case ValidationException:
+                statusCode = StatusCodes.Status400BadRequest;
+                message = exception.Message;
+                break;
+
+            default:
+                statusCode = StatusCodes.Status500InternalServerError;
+                message = exception.Message ?? "An unexpected error occurred.";
+                break;
+        }
+
+        context.Response.StatusCode = statusCode;
+
+        var response = new
+        {
+            StatusCode = statusCode,
+            Message = message
+        };
+
+        var json = JsonSerializer.Serialize(response);
+        return context.Response.WriteAsync(json);
+    }
+}

@@ -14,9 +14,18 @@ public class PayslipController : ControllerBase
     [HttpPost("generate")]
     public async Task<IActionResult> GeneratePayslip([FromBody] PayslipDTO dto)
     {
+        if (dto == null || dto.EmployeeID <= 0 || dto.Month < 1 || dto.Month > 12 || dto.Year < 2000)
+            return BadRequest("Invalid input.");
+
         var payslip = await _service.GeneratePayslipAsync(dto);
-        if (payslip == null) return BadRequest("Failed to generate payslip.");
-        return Ok(payslip);
+        if (payslip == null)
+            return StatusCode(500, "Payslip generation failed.");
+
+        return Ok(new
+        {
+            Message = "Payslip generated successfully.",
+            Payslip = payslip
+        });
     }
 
     [HttpGet("{employeeId}/{month}/{year}")]

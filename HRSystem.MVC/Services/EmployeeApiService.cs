@@ -4,10 +4,11 @@ public class EmployeeApiService
 {
     private readonly HttpClient _httpClient;
 
-    public EmployeeApiService(HttpClient httpClient)
+    public EmployeeApiService(IHttpClientFactory httpClientFactory)
     {
-        _httpClient = httpClient;
+        _httpClient = httpClientFactory.CreateClient(nameof(EmployeeApiService));
     }
+
 
     public async Task<List<Employee>> GetAllAsync() =>
         await _httpClient.GetFromJsonAsync<List<Employee>>("employees") ?? new List<Employee>();

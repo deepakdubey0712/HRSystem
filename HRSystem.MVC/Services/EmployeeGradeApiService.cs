@@ -5,10 +5,12 @@ public class EmployeeGradeApiService
 {
     private readonly HttpClient _httpClient;
 
-    public EmployeeGradeApiService(HttpClient httpClient)
+    public EmployeeGradeApiService(IHttpClientFactory httpClientFactory)
     {
-        _httpClient = httpClient;
+        _httpClient = httpClientFactory.CreateClient(nameof(EmployeeGradeApiService));
     }
+
+
 
     public async Task<List<EmployeeGrade>> GetAllAsync() =>
         await _httpClient.GetFromJsonAsync<List<EmployeeGrade>>("GradeAssignment") ?? new();

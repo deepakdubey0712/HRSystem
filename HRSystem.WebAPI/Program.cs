@@ -1,13 +1,31 @@
+
 using HRSystem.WebAPI.Data;
-using Microsoft.EntityFrameworkCore;
-using HRSystem.WebAPI.Services;
 using HRSystem.WebAPI.Repositories;
+using HRSystem.WebAPI.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Register services
+// -------------------- Add Controllers and JSON options --------------------
 builder.Services.AddControllers();
+
+builder.Services.AddControllers().AddJsonOptions(options =>
+{
+    options.JsonSerializerOptions.Converters.Add(new UtcDateTimeJsonConverter());
+});
+
+// -------------------- Swagger Configuration --------------------
 builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo { Title = "HRSystem API", Version = "v1" });
+});
+
+// -------------------- CORS Policy --------------------
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
@@ -15,47 +33,54 @@ builder.Services.AddCors(options =>
         policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader();
     });
 });
-builder.Services.AddSwaggerGen(c =>
-{
-    c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo { Title = "HRSystem API", Version = "v1" });
-});
 
-builder.Services.AddControllers().AddJsonOptions(options =>
-{
-    options.JsonSerializerOptions.Converters.Add(new UtcDateTimeJsonConverter());
-});
-// Configure Entity Framework Core with SQL Server
-
-// PostgreSQL connection
+// -------------------- PostgreSQL EF Core Configuration --------------------
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
            .EnableSensitiveDataLogging()
            .LogTo(Console.WriteLine));
 
+// -------------------- Identity Configuration --------------------
+// Register Identity services using ApplicationUser and AppDbContext
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+    .AddEntityFrameworkStores<AppDbContext>()
+    .AddDefaultTokenProviders();
 
-// Run SQL scripts to create tables, seed data, and stored procedures
- static void RunSqlScripts(WebApplication app)
+// -------------------- JWT Configuration --------------------
+// Load JWT settings from appsettings.json
+var jwtSettings = builder.Configuration.GetSection("Jwt");
+var keyString = jwtSettings["Key"];
+if (string.IsNullOrEmpty(keyString))
+    throw new InvalidOperationException("JWT Key is missing in configuration.");
+var key = Encoding.UTF8.GetBytes(keyString);
+
+// Configure Authentication to use JWT Bearer tokens
+builder.Services.AddAuthentication(options =>
 {
-    using var scope = app.Services.CreateScope();
-    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    var connection = context.Database.GetDbConnection();
-
-    string[] scriptPaths = {
-        "Scripts/CreateTables.sql",
-        "Scripts/InsertData.sql"
-    };
-
-    foreach (var path in scriptPaths)
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.RequireHttpsMetadata = false; // Only for development
+    options.SaveToken = true;
+    options.TokenValidationParameters = new TokenValidationParameters
     {
-        var script = File.ReadAllText(path);
-        using var command = connection.CreateCommand();
-        command.CommandText = script;
-        connection.Open();
-        command.ExecuteNonQuery();
-        connection.Close();
-    }
-}
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = jwtSettings["Issuer"],
+        ValidAudience = jwtSettings["Audience"],
+        IssuerSigningKey = new SymmetricSecurityKey(key),
+        ClockSkew = TimeSpan.Zero
+    };
+});
 
+// -------------------- Authorization --------------------
+builder.Services.AddAuthorization();
+
+// -------------------- Register Custom Services and Repositories --------------------
 builder.Services.AddScoped<IDeductionComponentService, DeductionComponentService>();
 builder.Services.AddScoped<IDeductionComponentRepository, DeductionComponentRepository>();
 builder.Services.AddScoped<IDepartmentRepository, DepartmentRepository>();
@@ -78,12 +103,24 @@ builder.Services.AddScoped<IPromotionRepository, PromotionRepository>();
 builder.Services.AddScoped<IPromotionService, PromotionService>();
 builder.Services.AddScoped<ISalaryComponentService, SalaryComponentService>();
 builder.Services.AddScoped<ISalaryComponentRepository, SalaryComponentRepository>();
+builder.Services.AddScoped<IRoleRepository, RoleRepository>();
+builder.Services.AddScoped<IRoleService, RoleService>();
+builder.Services.AddScoped<MenuService>();
 
+// -------------------- Add JWT Token Service --------------------
+builder.Services.AddScoped<JwtTokenService>();
 
-
+// -------------------- Session Configuration --------------------
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
 var app = builder.Build();
 
-// Enable Swagger in development
+// -------------------- Development Tools --------------------
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -91,12 +128,31 @@ if (app.Environment.IsDevelopment())
     app.UseDeveloperExceptionPage();
 }
 
-//RunSqlScripts(app);
+// -------------------- Middleware Pipeline --------------------
 app.UseMiddleware<ExceptionMiddleware>();
 app.UseRouting();
-
 app.UseCors("AllowAll");
+app.UseSession();         // ✅ Add this here
+app.UseAuthentication();  // JWT Authentication
+app.UseAuthorization();   // Role-based Authorization
 
-app.UseAuthorization();
+
+
+
+
+// // -------------------- Seed Roles --------------------
+// using (var scope = app.Services.CreateScope())
+// {
+//     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+//     string[] roles = { "Admin", "HR", "Employee" };
+
+//     foreach (var role in roles)
+//     {
+//         if (!await roleManager.RoleExistsAsync(role))
+//             await roleManager.CreateAsync(new IdentityRole(role));
+//     }
+// }
+
+// -------------------- Map Controllers --------------------
 app.MapControllers();
 app.Run();

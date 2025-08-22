@@ -4,11 +4,11 @@ public class EmployeeAssignmentApiService
 {
     private readonly HttpClient _httpClient;
 
-    public EmployeeAssignmentApiService(HttpClient client)
+    public EmployeeAssignmentApiService(IHttpClientFactory httpClientFactory)
     {
-        client.Timeout = TimeSpan.FromMinutes(5); // Increase timeout
-        _httpClient = client;
+        _httpClient = httpClientFactory.CreateClient(nameof(EmployeeAssignmentApiService));
     }
+
 
 
     public async Task<List<EmployeeDepartment>> GetAllAsync() =>

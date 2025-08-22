@@ -1,25 +1,28 @@
--- Creating the Employees table
+-- Employees Table
 CREATE TABLE IF NOT EXISTS Employees (
     EmployeeID INT GENERATED ALWAYS AS IDENTITY (START WITH 101 INCREMENT BY 1) PRIMARY KEY,
     Name VARCHAR(100) NOT NULL,
     DOB DATE NOT NULL,
-    DOJ DATE NOT NULL
+    DOJ DATE NOT NULL,
+    CONSTRAINT uq_employees_name_dob_doj UNIQUE (Name, DOB, DOJ)
 );
 
--- Creating the Departments table
+-- Departments Table
 CREATE TABLE IF NOT EXISTS Departments (
     DepartmentID INT GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1) PRIMARY KEY,
-    DepartmentName VARCHAR(100) NOT NULL
+    DepartmentName VARCHAR(100) NOT NULL,
+    CONSTRAINT uq_departments_name UNIQUE (DepartmentName)
 );
 
--- Creating the Grades table
+-- Grades Table
 CREATE TABLE IF NOT EXISTS Grades (
     GradeID INT GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1) PRIMARY KEY,
     GradeName CHAR(1) CHECK (GradeName IN ('A', 'B', 'C')),
-    PromotionCycle VARCHAR(20)
+    PromotionCycle VARCHAR(20),
+    CONSTRAINT uq_grades_name UNIQUE (GradeName)
 );
 
--- Creating the EmployeeDepartments table
+-- EmployeeDepartments Table
 CREATE TABLE IF NOT EXISTS EmployeeDepartments (
     EmpDeptID INT GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1) PRIMARY KEY,
     EmployeeID INT NOT NULL REFERENCES Employees(EmployeeID),
@@ -28,7 +31,7 @@ CREATE TABLE IF NOT EXISTS EmployeeDepartments (
     EndDate DATE
 );
 
--- Creating the EmployeeGrades table
+-- EmployeeGrades Table
 CREATE TABLE IF NOT EXISTS EmployeeGrades (
     EmpGradeID INT GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1) PRIMARY KEY,
     EmployeeID INT NOT NULL REFERENCES Employees(EmployeeID),
@@ -37,15 +40,16 @@ CREATE TABLE IF NOT EXISTS EmployeeGrades (
     EndDate DATE
 );
 
--- Creating the SalaryComponents table
+-- SalaryComponents Table
 CREATE TABLE IF NOT EXISTS SalaryComponents (
     ComponentID INT GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1) PRIMARY KEY,
     ComponentName VARCHAR(50) NOT NULL,
     ComponentType VARCHAR(100) NOT NULL,
-    IsTaxable BOOLEAN DEFAULT FALSE
+    IsTaxable BOOLEAN DEFAULT FALSE,
+    CONSTRAINT uq_salary_components_name UNIQUE (ComponentName)
 );
 
--- Creating the EmployeeSalaries table
+-- EmployeeSalaries Table
 CREATE TABLE IF NOT EXISTS EmployeeSalaries (
     EmployeeSalaryID INT GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1) PRIMARY KEY,
     EmployeeID INT NOT NULL REFERENCES Employees(EmployeeID),
@@ -53,7 +57,7 @@ CREATE TABLE IF NOT EXISTS EmployeeSalaries (
     Amount DECIMAL(10,2) NOT NULL
 );
 
--- Creating the Promotions table
+-- Promotions Table
 CREATE TABLE IF NOT EXISTS Promotions (
     PromotionID INT GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1) PRIMARY KEY,
     EmployeeID INT NOT NULL REFERENCES Employees(EmployeeID),
@@ -62,7 +66,7 @@ CREATE TABLE IF NOT EXISTS Promotions (
     PromotionDate DATE
 );
 
--- Creating the Payslips table
+-- Payslips Table
 CREATE TABLE IF NOT EXISTS Payslips (
     PayslipID INT GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1) PRIMARY KEY,
     EmployeeID INT NOT NULL REFERENCES Employees(EmployeeID),
@@ -74,7 +78,7 @@ CREATE TABLE IF NOT EXISTS Payslips (
     NetPay DECIMAL(10,2)
 );
 
--- Creating the PayslipComponents table
+-- PayslipComponents Table
 CREATE TABLE IF NOT EXISTS PayslipComponents (
     PayslipID INT REFERENCES Payslips(PayslipID),
     ComponentID INT REFERENCES SalaryComponents(ComponentID),
@@ -82,9 +86,10 @@ CREATE TABLE IF NOT EXISTS PayslipComponents (
     PRIMARY KEY (PayslipID, ComponentID)
 );
 
--- Creating the DeductionComponents table
+-- DeductionComponents Table
 CREATE TABLE IF NOT EXISTS DeductionComponents (
     DeductionID INT GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1) PRIMARY KEY,
     DeductionName VARCHAR(50),
-    Rule VARCHAR(100)
+    Rule VARCHAR(100),
+    CONSTRAINT uq_deduction_components_name UNIQUE (DeductionName)
 );

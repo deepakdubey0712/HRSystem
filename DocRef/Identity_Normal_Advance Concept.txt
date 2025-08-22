@@ -1,0 +1,808 @@
+Yes, your `appsettings.json` JWT section is **correct and well-structured** for use in your `.NET Core 9 WebAPI` project. Here's a quick breakdown and validation:
+
+---
+
+### ✅ Your JWT Section
+
+```json
+"Jwt": {
+  "Key": "YourSuperSecretKeyHere123!", // ✅ Strong symmetric key
+  "Issuer": "HRSystemIssuer",           // ✅ Token issuer
+  "Audience": "HRSystemAudience",       // ✅ Token audience
+  "ExpireHours": 1                      // ✅ Configurable token expiry
+}
+```
+
+---
+
+### 🔍 Validation Checklist
+
+| Key            | Purpose                                      | ✅ Status |
+|----------------|----------------------------------------------|----------|
+| `Key`          | Used to sign the JWT token                   | ✅ Valid (make sure it's long and secret) |
+| `Issuer`       | Identifies the token issuer                  | ✅ Valid |
+| `Audience`     | Identifies the token consumer                | ✅ Valid |
+| `ExpireHours`  | Controls token lifetime (in hours)           | ✅ Valid (used in `JwtTokenService`) |
+
+---
+
+### 🔐 Security Tip
+
+Make sure:
+- You **do not expose** this key in public repositories.
+- For production, consider storing secrets in **environment variables** or **Azure Key Vault**.
+
+---
+
+Would you like help setting up a login endpoint that uses this JWT configuration to issue tokens?
+
+=========================================================================================================================================================
+
+Absolutely! Let’s walk through a **complete beginner-friendly example** of how to manage roles in PostgreSQL and use them in your application with JWT authentication.
+
+---
+
+## 🎯 Goal
+
+We’ll create:
+1. A simple **user-role schema** in PostgreSQL.
+2. A few **sample users and roles**.
+3. A way to **fetch the role** during login to include in the JWT token.
+
+---
+
+## 🧱 Step 1: Create Tables
+
+```sql
+-- Roles table
+CREATE TABLE roles (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(50) UNIQUE NOT NULL
+);
+
+-- Users table
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password TEXT NOT NULL
+);
+
+-- UserRoles table (many-to-many relationship)
+CREATE TABLE user_roles (
+    user_id INT REFERENCES users(id),
+    role_id INT REFERENCES roles(id),
+    PRIMARY KEY (user_id, role_id)
+);
+```
+
+---
+
+## 👥 Step 2: Insert Sample Data
+
+```sql
+-- Insert roles
+INSERT INTO roles (name) VALUES ('Admin'), ('HR'), ('Employee');
+
+-- Insert users
+INSERT INTO users (username, password) VALUES ('deepak', 'superadmin'), ('rahul', 'pass123');
+
+-- Assign roles
+INSERT INTO user_roles (user_id, role_id)
+VALUES
+    (1, 1),  -- deepak is Admin
+    (2, 3);  -- rahul is Employee
+```
+
+---
+
+## 🔍 Step 3: Fetch Role for JWT
+
+When a user logs in, you can fetch their role like this:
+
+```sql
+SELECT r.name
+FROM users u
+JOIN user_roles ur ON u.id = ur.user_id
+JOIN roles r ON ur.role_id = r.id
+WHERE u.username = 'deepak';
+```
+
+This will return `"Admin"` for Deepak.
+
+---
+
+## 🔐 Step 4: Use Role in JWT Token
+
+In your WebAPI login controller, after validating the user, fetch the role from the database and include it in the JWT token:
+
+```csharp
+new Claim(ClaimTypes.Role, "Admin")
+```
+
+Then use `[Authorize(Roles = "Admin")]` in your controller to protect endpoints.
+
+---
+
+## ✅ Summary
+
+- PostgreSQL roles in this context are **application-level roles**, not DB-level roles.
+- You manage them using tables (`users`, `roles`, `user_roles`).
+- You fetch the role during login and include it in the JWT token.
+- Your WebAPI uses `[Authorize]` to restrict access based on roles.
+
+---
+
+Would you like me to:
+- Generate the SQL script for your database?
+- Help you write the WebAPI login controller?
+- Show how to use this in your React frontend?
+
+Let me know what you'd like to build next!
+
+
+
+==============================================================================================================================================================
+
+Perfect! Since you're focusing on **MVC and WebAPI projects** (not React for now), here's a **step-by-step guide** to implement **`Microsoft.AspNetCore.Identity` with JWT authentication** using **PostgreSQL** as your database.
+
+---
+
+## 🧱 Project Structure
+
+- ✅ **WebAPI Project**: Handles authentication, user management, and JWT token generation.
+- ✅ **MVC Project**: Acts as the frontend, consumes the WebAPI and sends JWT in requests.
+
+---
+
+## 🔧 Step-by-Step Setup in WebAPI Project
+
+---
+
+### **Step 1: Install Required NuGet Packages**
+
+Run these in your WebAPI project:
+
+```bash
+dotnet add package Microsoft.AspNetCore.Identity.EntityFrameworkCore
+dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer
+dotnet add package Npgsql.EntityFrameworkCore.PostgreSQL
+```
+
+---
+
+### **Step 2: Create Identity Models**
+
+In `Models/ApplicationUser.cs`:
+
+```csharp
+using Microsoft.AspNetCore.Identity;
+
+public class ApplicationUser : IdentityUser
+{
+    // Add custom fields if needed
+}
+```
+
+---
+
+### **Step 3: Create DbContext**
+
+In `Data/AppDbContext.cs`:
+
+```csharp
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+
+public class AppDbContext : IdentityDbContext<ApplicationUser>
+{
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+}
+```
+
+---
+
+### **Step 4: Configure Identity and JWT in `Program.cs`**
+
+```csharp
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+    .AddEntityFrameworkStores<AppDbContext>()
+    .AddDefaultTokenProviders();
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = builder.Configuration["Jwt:Issuer"],
+        ValidAudience = builder.Configuration["Jwt:Audience"],
+        IssuerSigningKey = new SymmetricSecurityKey(
+            Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]))
+    };
+});
+
+builder.Services.AddAuthorization();
+```
+
+---
+
+### **Step 5: Add JWT Settings in `appsettings.json`**
+
+```json
+"ConnectionStrings": {
+  "DefaultConnection": "Host=localhost;Database=your_db;Username=superadmin;Password=superadmin"
+},
+"Jwt": {
+  "Key": "YourSuperSecretKeyHere",
+  "Issuer": "YourAppIssuer",
+  "Audience": "YourAppAudience"
+}
+```
+
+---
+
+### **Step 6: Add Middleware in `Program.cs`**
+
+```csharp
+app.UseAuthentication();
+app.UseAuthorization();
+```
+
+---
+
+### **Step 7: Add Migration and Update Database**
+
+```bash
+dotnet ef migrations add InitIdentity
+dotnet ef database update
+```
+
+This creates Identity tables in PostgreSQL.
+
+---
+
+### **Step 8: Create AuthController**
+
+Would you like me to generate a sample `AuthController` with:
+- Register
+- Login
+- JWT token generation?
+
+---
+
+## 🖥️ MVC Project Setup
+
+In your MVC app:
+- Create a login form.
+- On submit, call WebAPI `/login` endpoint.
+- Store JWT in a cookie or session.
+- Attach JWT in `Authorization: Bearer <token>` header for secure API calls.
+
+---
+
+Would you like to proceed with generating the `AuthController` next? Or do you want help setting up the MVC login flow first?
+
+======================================================================================================================================================
+
+Got Error on Step 7: solution below, 
+
+You're seeing this error because **Entity Framework Core tools** require the `Microsoft.EntityFrameworkCore.Design` package to be installed in your **startup project** (in your case, `HRSystem.WebAPI`) to run commands like `dotnet ef migrations add` or `dotnet ef database update`.
+
+---
+
+## ✅ Step-by-Step Fix
+
+### 🔹 Step 1: Install the Required Package
+
+Run this command in the **WebAPI project folder**:
+
+```bash
+dotnet add package Microsoft.EntityFrameworkCore.Design
+```
+
+This package provides design-time tools needed for migrations and scaffolding.
+
+---
+
+### 🔹 Step 2: Ensure Correct Startup Project
+
+If you're running EF commands from the solution root, specify the startup project:
+
+```bash
+dotnet ef migrations add InitIdentity --startup-project HRSystem.WebAPI
+```
+
+Or navigate into the `HRSystem.WebAPI` folder and run:
+
+```bash
+dotnet ef migrations add InitIdentity
+```
+
+---
+
+### 🔹 Step 3: Verify EF CLI Is Installed
+
+If you haven’t installed EF CLI globally, run:
+
+```bash
+dotnet tool install --global dotnet-ef
+```
+
+Then verify:
+
+```bash
+dotnet ef --version
+```
+
+---
+
+### 💡 Why This Is Needed?
+
+- `Microsoft.EntityFrameworkCore.Design` contains the logic EF needs to **generate migration files** and **apply schema changes**.
+- Without it, EF can't understand how to scaffold your database schema from your `DbContext`.
+
+---
+
+Let me know once you've installed it, and I can help you run the migration and verify your Identity tables are created correctly!
+
+
+=================================================================================================================================================================
+
+✅ **Success!** You've successfully created the initial migration `InitIdentity`. That means your `AppDbContext` and Identity setup are correctly configured.
+
+---
+
+### ⚠️ A Few Notes on the Output
+
+- **EF Tools Version Warning**:  
+  ```
+  The Entity Framework tools version '9.0.7' is older than that of the runtime '9.0.8'.
+  ```
+  This is just a **version mismatch warning**. You can update the tools by running:
+
+  ```bash
+  dotnet tool update --global dotnet-ef
+  ```
+
+- **Sensitive Data Logging Warning**:  
+  This is enabled in development mode to help with debugging. You can disable it in production by removing:
+
+  ```csharp
+  options.EnableSensitiveDataLogging();
+  ```
+
+---
+
+### ✅ Next Step: Apply Migration to Database
+
+Run this command to create the Identity tables in your PostgreSQL database:
+
+```bash
+dotnet ef database update --project HRSystem.WebAPI --startup-project HRSystem.WebAPI
+```
+
+This will create tables like:
+- `AspNetUsers`
+- `AspNetRoles`
+- `AspNetUserRoles`
+- `AspNetUserClaims`
+- `AspNetRoleClaims`
+- `AspNetUserLogins`
+- `AspNetUserTokens`
+
+---
+
+Would you like me to help you:
+- Create the `AuthController` for Register/Login?
+- Seed default roles like Admin, HR, Employee?
+- Set up `[Authorize(Roles = "Admin")]` in your controllers?
+
+Let me know what you'd like to build next!
+================================================================================================================================================================
+
+-- DROP TABLE public.deductioncomponents CASCADE;
+
+-- DROP TABLE public.departments CASCADE;
+
+-- DROP TABLE public.employees CASCADE;
+
+-- DROP TABLE public.grades CASCADE;
+
+-- DROP TABLE public.promotions CASCADE;
+
+-- DROP TABLE public.salarycomponents CASCADE;
+
+-- DROP TABLE public.employeedepartments CASCADE;
+
+-- DROP TABLE public.payslips CASCADE;
+
+-- DROP TABLE public.employeegrades CASCADE;
+
+-- DROP TABLE public.employeesalaries CASCADE;
+
+-- DROP TABLE public.payslipcomponents CASCADE;
+
+================================================================================================================================================================
+
+Thanks for sharing the updated log from **Error 1.txt**!
+
+---
+
+### ✅ **Good News**
+Your migration **completed successfully** this time! 🎉  
+The log shows that all tables—including Identity (`AspNetUsers`, `AspNetRoles`, etc.) and your HR schema (`employees`, `departments`, `grades`, `payslips`, etc.)—were created without any errors.
+
+The final line confirms:
+```
+Done.
+```
+
+---
+
+### 🧭 **Next Steps You Can Take**
+
+Would you like help with any of the following?
+
+1. **Create `AuthController`**  
+   For user registration, login, and token generation.
+
+2. **Seed Default Roles**  
+   Automatically insert roles like `Admin`, `HR`, `Employee`.
+
+3. **Protect Endpoints**  
+   Use `[Authorize(Roles = "Admin")]` or similar attributes in your controllers.
+
+4. **Create Role-Based Menus in React AdminLTE**  
+   Show/hide sidebar items based on user roles.
+
+5. **Setup JWT Authentication**  
+   If not already done, I can help configure JWT token generation and validation.
+
+Let me know what you'd like to build next!
+
+
+
+=================================================================================================================================================================
+
+Absolutely! Here's a **beginner-friendly, fully commented version** of your `AuthController.cs` to help you understand each part clearly.
+
+---
+
+## ✅ `AuthController.cs` with Explanations
+
+```csharp
+using HRSystem.WebAPI.Models; // Import your Register and Login models
+using Microsoft.AspNetCore.Identity; // For IdentityUser and role management
+using Microsoft.AspNetCore.Mvc; // For API controller and routing
+using Microsoft.IdentityModel.Tokens; // For JWT token creation
+using System.IdentityModel.Tokens.Jwt; // For handling JWT tokens
+using System.Security.Claims; // For adding claims to the token
+using System.Text; // For encoding the secret key
+
+namespace HRSystem.WebAPI.Controllers
+{
+    [ApiController] // Marks this class as an API controller
+    [Route("api/[controller]")] // Route will be: api/auth
+    public class AuthController : ControllerBase
+    {
+        // Injected services for user and role management, and configuration
+        private readonly UserManager<IdentityUser> _userManager;
+        private readonly RoleManager<IdentityRole> _roleManager;
+        private readonly IConfiguration _configuration;
+
+        // Constructor to receive dependencies via Dependency Injection
+        public AuthController(UserManager<IdentityUser> userManager,
+                              RoleManager<IdentityRole> roleManager,
+                              IConfiguration configuration)
+        {
+            _userManager = userManager;
+            _roleManager = roleManager;
+            _configuration = configuration;
+        }
+
+        // 🔐 Register a new user
+        [HttpPost("register")]
+        public async Task<IActionResult> Register([FromBody] Register model)
+        {
+            // Create a new IdentityUser object
+            var user = new IdentityUser
+            {
+                UserName = model.Username,
+                Email = model.Email
+            };
+
+            // Try to create the user with the given password
+            var result = await _userManager.CreateAsync(user, model.Password);
+
+            // If creation failed, return the errors
+            if (!result.Succeeded)
+                return BadRequest(result.Errors);
+
+            // If the role doesn't exist yet, create it
+            if (!await _roleManager.RoleExistsAsync(model.Role))
+                await _roleManager.CreateAsync(new IdentityRole(model.Role));
+
+            // Assign the user to the specified role
+            await _userManager.AddToRoleAsync(user, model.Role);
+
+            // Return success message
+            return Ok(new { message = "User registered successfully." });
+        }
+
+        // 🔐 Login and get JWT token
+        [HttpPost("login")]
+        public async Task<IActionResult> Login([FromBody] Login model)
+        {
+            // Find the user by username
+            var user = await _userManager.FindByNameAsync(model.Username);
+
+            // Check if user exists and password is correct
+            if (user != null && await _userManager.CheckPasswordAsync(user, model.Password))
+            {
+                // Get the roles assigned to the user
+                var roles = await _userManager.GetRolesAsync(user);
+
+                // Generate JWT token with user info and roles
+                var token = GenerateJwtToken(user, roles);
+
+                // Return the token to the client
+                return Ok(new { token });
+            }
+
+            // If login fails, return unauthorized
+            return Unauthorized(new { message = "Invalid username or password." });
+        }
+
+        // 🔐 Helper method to generate JWT token
+        private string GenerateJwtToken(IdentityUser user, IList<string> roles)
+        {
+            // Create a list of claims (info embedded in the token)
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.Name, user.UserName), // Username
+                new Claim(ClaimTypes.NameIdentifier, user.Id) // User ID
+            };
+
+            // Add role claims
+            foreach (var role in roles)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, role));
+            }
+
+            // Get the secret key from appsettings.json
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]));
+
+            // Create signing credentials using the key and HMAC SHA256 algorithm
+            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+            // Create the JWT token
+            var token = new JwtSecurityToken(
+                issuer: _configuration["Jwt:Issuer"], // Who issued the token
+                audience: _configuration["Jwt:Audience"], // Who can use the token
+                claims: claims, // Claims to include
+                expires: DateTime.UtcNow.AddHours(1), // Token expiration time
+                signingCredentials: creds // Signing credentials
+            );
+
+            // Return the token as a string
+            return new JwtSecurityTokenHandler().WriteToken(token);
+        }
+    }
+}
+```
+
+---
+
+### ✅ Summary of What This Controller Does
+
+- **`POST /api/auth/register`**: Registers a new user and assigns a role.
+- **`POST /api/auth/login`**: Authenticates the user and returns a JWT token.
+- **`GenerateJwtToken`**: Creates a secure token with user info and roles.
+
+---
+
+Would you like me to help you:
+- Create a sample protected controller using `[Authorize(Roles = "Admin")]`?
+- Build the React login page and store the token?
+- Decode the token in React to show/hide menu items?
+
+Let me know what you'd like next!
+
+=================================================================================================================================================================
+
+In MVC,
+
+ dotnet add package System.IdentityModel.Tokens.Jwt
+ 
+ 
+ =============================================================Layout.cshtml======================================================================================
+ 
+ @using System.IdentityModel.Tokens.Jwt
+@using System.Security.Claims
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    ViewData["Title"] ??= "Dashboard";
+    var token = HttpContextAccessor.HttpContext?.Session.GetString("JWToken");
+    var roles = new List<string>();
+
+    if (!string.IsNullOrEmpty(token))
+    {
+        var handler = new JwtSecurityTokenHandler();
+        var jwt = handler.ReadJwtToken(token);
+        roles = jwt.Claims
+                   .Where(c => c.Type == ClaimTypes.Role)
+                   .Select(c => c.Value)
+                   .ToList();
+    }
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"] - HR System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="csrf-token" content="@Html.AntiForgeryToken().ToString()" />
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npmlte.min.css
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.mint" href="https://cdn.jsdelivr.net/npm/bootstrap@4ss
+    https://cdn.jsdelivr.net/npm/datatables.net-bs4@1.13.6/css/dataTables.bootstrap4.min.css
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.jsink rel="stylesheet" href="~/css/custom.css" asp-append-version="true" />
+</head>
+
+<body class="hold-transition sidebar-mini layout-fixed">
+    <div class="wrapper">
+        <!-- Navbar -->
+        <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" data-widget="pushmenu" href="#" role="button">
+                        <i class="fas fa-bars"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Sidebar -->
+        <partial name="_Sidebar" />
+
+        <!-- Main Content -->
+        <div class="content-wrapper">
+            <section class="content">
+                <div class="container-fluid" id="main-content">
+                    @RenderBody()
+                </div>
+            </section>
+        </div>
+
+        <!-- Footer -->
+        <footer class="main-footer text-center">
+            <strong>&copy; @DateTime.Now.Year HR System.</strong> All rights reserved.
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="jquery.com/jquery-3.7.1.min.js
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.jssrc="https://cdn.jsdelivr.net/npm/jquery.19.5/dist/jquery.validate.min.js
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@uery.validate.unobtrusive.min.js
+    <script src="https://cdn.jsdelivr.net/npm/datatables.net@1.13.ataTables.min.js
+    https://cdn.jsdelivr.net/npm/datatables.net-bs4@1.13.6/js/dataTables.bootstrap4.min.js
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.jssrc="https://cdn.jsdelivr.net/npm/admin-lte@dminlte.min.js
+    <script src="https://cdn.jsdelivr.netrt2@11
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
+
+
+======================================================================Sidebar.cshtml=============================================================================
+
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var roles = ViewBag.Roles as List<string> ?? new List<string>();
+
+    var hrControllers = new HashSet<string>
+    {
+        "Employees", "Departments", "EmployeeAssignments", "Grades",
+        "EmployeeGrades", "SalaryComponents", "Payslips"
+    };
+    var isHRSectionActive = hrControllers.Contains(controller);
+
+    var canViewHR = roles.Contains("HR") || roles.Contains("Admin");
+    var canViewAdmin = roles.Contains("Admin");
+
+    var hrMenuItems = new[]
+    {
+        new { Controller = "Employees", Label = "Emp. Mgmt." },
+        new { Controller = "Departments", Label = "Dept. Mgmt." },
+        new { Controller = "EmployeeAssignments", Label = "Emp. Dept. Assign." },
+        new { Controller = "Grades", Label = "Grd. Mgmt." },
+        new { Controller = "EmployeeGrades", Label = "Emp. Grd. Assign." },
+        new { Controller = "SalaryComponents", Label = "Sal. Comp. Mgmt." },
+        new { Controller = "Payslips", Label = "Emp. Payslip" }
+    };
+
+    var adminMenuItems = new[]
+    {
+        new { Controller = "Users", Label = "User Mgmt." },
+        new { Controller = "Roles", Label = "Role Mgmt." },
+        new { Controller = "Settings", Label = "System Settings" }
+    };
+}
+
+<aside class="main-sidebar sidebar-dark-primary elevation-4">
+    <a href="/" class="brand-link">
+        <span class="brand-text font-weight-light">HR System</span>
+    </a>
+
+    <div class="sidebar">
+        <nav class="mt-2">
+            <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+
+                @* HR Section *@
+                @if (canViewHR)
+                {
+                    <li class="nav-item has-treeview @(isHRSectionActive ? "menu-open" : "")">
+                        <a href="#" class="nav-link @(isHRSectionActive ? "active" : "")">
+                            <i class="nav-icon fas fa-user-cog"></i>
+                            <p>
+                                HR Mgmt.
+                                <i class="right fas fa-angle-left"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            @foreach (var item in hrMenuItems)
+                            {
+                                <li class="nav-item">
+                                    <a href="@Url.Action("Index", item.Controller)"
+                                       class="nav-link @(controller == item.Controller ? "active" : "")">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>@item.Label</p>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </li>
+                }
+
+                @* Admin Section *@
+                @if (canViewAdmin)
+                {
+                    <li class="nav-item has-treeview @(adminMenuItems.Any(m => m.Controller == controller) ? "menu-open" : "")">
+                        <a href="#" class="nav-link @(adminMenuItems.Any(m => m.Controller == controller) ? "active" : "")">
+                            <i class="nav-icon fas fa-tools"></i>
+                            <p>
+                                Admin Panel
+                                <i class="right fas fa-angle-left"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            @foreach (var item in adminMenuItems)
+                            {
+                                <li class="nav-item">
+                                    <a href="@Url.Action("Index", item.Controller)"
+                                       class="nav-link @(controller == item.Controller ? "active" : "")">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>@item.Label</p>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </li>
+                }
+
+            </ul>
+        </nav>
+    </div>
+</aside>
